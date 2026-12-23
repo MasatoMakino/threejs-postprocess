@@ -9,7 +9,7 @@ import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { BoxGeometry, Mesh, MeshBasicMaterial, MeshPhongMaterial } from "three";
 
 describe("BloomEffectComposer", () => {
-  it("should be able to render", () => {
+  it("renders meshes with a single material and with a material array without a shader error", () => {
     const { scene, camera, webGLRenderer } = generateScene();
     const renderer = new PostProcessRenderer(scene, camera, webGLRenderer);
     const renderPass = new RenderPass(scene, camera);

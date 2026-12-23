@@ -4,7 +4,7 @@ import { MixShaderPass } from "../../src/index.js";
 import { renderingPass } from "./PassRender.js";
 
 describe("MixShaderPass", () => {
-  it("should be able to render", () => {
+  it("compiles its shader without an error and runs the render callbacks, and keeps the given texture", () => {
     const texture = new Texture();
     const pass = new MixShaderPass(texture);
 

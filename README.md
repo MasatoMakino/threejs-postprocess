@@ -6,8 +6,6 @@
 [![npm version](https://badge.fury.io/js/@masatomakino%2Fthreejs-postprocess.svg)](https://badge.fury.io/js/@masatomakino%2Fthreejs-postprocess)
 [![Build test](https://github.com/MasatoMakino/threejs-postprocess/actions/workflows/buildTest.yml/badge.svg)](https://github.com/MasatoMakino/threejs-postprocess/actions/workflows/buildTest.yml)
 
-[![ReadMe Card](https://github-readme-stats.vercel.app/api/pin/?username=MasatoMakino&repo=threejs-postprocess&show_owner=true)](https://github.com/MasatoMakino/threejs-postprocess)
-
 ## Demo
 
 [Demo pages](https://masatomakino.github.io/threejs-postprocess/demo/)
@@ -48,10 +46,10 @@ const pass = new ChromaticAberrationShaderPass();
 ### add `Pass` array to `PostProcessRenderer`
 
 ```javascript
-postProcessRender.addComposer([pass]);
+postProcessRender.createScreenRenderingComposer([pass]);
 ```
 
-`addComposer` function create `PostProcessEffectComposer` and add it into effect rendering pass.
+The `createScreenRenderingComposer` method creates a `PostProcessEffectComposer` and adds it to the rendering pipeline.
 
 ### render
 

@@ -3,13 +3,7 @@ import { FXAAShaderPass, PostProcessRenderer } from "../../src/index.js";
 import { generateScene } from "./SceneGenerator.js";
 
 describe("PostProcessRenderer", () => {
-  it("should be able to create an instance", () => {
-    const { scene, camera, webGLRenderer } = generateScene();
-    const renderer = new PostProcessRenderer(scene, camera, webGLRenderer);
-    expect(renderer).toBeInstanceOf(PostProcessRenderer);
-  });
-
-  it("should be able to add composer", () => {
+  it("registers the screen rendering composer, so that render() runs it", () => {
     const { scene, camera, webGLRenderer } = generateScene();
     const renderer = new PostProcessRenderer(scene, camera, webGLRenderer);
 
@@ -18,7 +12,7 @@ describe("PostProcessRenderer", () => {
     expect(renderer.composers.length).toBe(1);
   });
 
-  it("should be able to resize renderer", () => {
+  it("reports the size that setSize() received", () => {
     const { scene, camera, webGLRenderer } = generateScene();
     const renderer = new PostProcessRenderer(scene, camera, webGLRenderer);
 
@@ -27,7 +21,7 @@ describe("PostProcessRenderer", () => {
     expect(renderer.getSize().height).toBe(200);
   });
 
-  it("should be able to resize composers", () => {
+  it("passes a new size to the passes, which sample neighbor pixels by the resolution", () => {
     const { scene, camera, webGLRenderer } = generateScene();
     const renderer = new PostProcessRenderer(scene, camera, webGLRenderer);
 
@@ -39,7 +33,7 @@ describe("PostProcessRenderer", () => {
     expect(pass.uniforms.resolution.value.y).toBe(1 / 200);
   });
 
-  it("should be able to render", () => {
+  it("runs the callbacks of each composer on render()", () => {
     const { scene, camera, webGLRenderer } = generateScene();
     const renderer = new PostProcessRenderer(scene, camera, webGLRenderer);
 
