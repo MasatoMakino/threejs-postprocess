@@ -4,7 +4,6 @@ trustPolicy: no-downgrade
 # Remove an entry when the lockfile no longer holds its version.
 trustPolicyExclude:
   - "semver@6.3.1"
-  - "ua-parser-js@1.0.41"
   - "undici-types@6.21.0"
 allowBuilds:
   edgedriver: false

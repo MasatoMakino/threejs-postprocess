@@ -28,7 +28,7 @@ devcontainer exec --workspace-folder . pnpm run test:coverage
 # Start development server with file watching
 devcontainer exec --workspace-folder . pnpm run start:dev
 
-# Start browser-sync server for demo pages
+# Start the demo-showcase dev server for demo pages on port 3000
 devcontainer exec --workspace-folder . pnpm run server
 
 # Generate demo pages
@@ -40,10 +40,11 @@ devcontainer exec --workspace-folder . pnpm exec prettier --write --ignore-unkno
 
 ### Demo Page Generation
 
-The `pnpm run demo` command automatically scans `demoSrc/` directory for JavaScript files with `demo_` prefix and generates corresponding HTML files in `docs/demo/`. Key points:
+The `pnpm run demo` command runs `demo-showcase`, which scans the `demoSrc/` directory for JavaScript files with the `demo` prefix and generates the corresponding HTML files in `docs/demo/`. Key points:
 
-- Each `demo_*.js` file in `demoSrc/` becomes a `demo_*.html` file in `docs/demo/`
+- Each `demo*.js` file in `demoSrc/` becomes a `demo*.html` file in `docs/demo/`
 - Generated HTML includes `<canvas id="webgl-canvas" width="640" height="480"></canvas>` by default
+- Reference an asset with `new URL("./texture/<file>", import.meta.url).href`, so that the build includes it
 - Demo source files should import from `../esm/index.js` (the built ESM output)
 - Never manually edit files in `docs/` directory - modify source files in `demoSrc/` instead
 

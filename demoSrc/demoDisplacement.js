@@ -7,7 +7,7 @@ import {
 } from "../esm/index.js";
 import { CommonGUI } from "./CommonGUI.js";
 import { SMAAPass } from "three/examples/jsm/postprocessing/SMAAPass.js";
-import { RAFTicker, RAFTickerEventType } from "@masatomakino/raf-ticker";
+import { RAFTicker } from "@masatomakino/raf-ticker";
 
 class Study {
   constructor() {
@@ -25,9 +25,9 @@ class Study {
 
     this.postRenderer = new PostProcessRenderer(scene, camera, renderer);
     const pass = new DisplacementMapShaderPass();
-    pass.loadMap("./texture/caust_001.png");
-    // pass.loadMap("./texture/uv_grid_h.jpg");
-    // pass.loadMap("./texture/uv_grid_w.jpg");
+    pass.loadMap(new URL("./texture/caust_001.png", import.meta.url).href);
+    // pass.loadMap(new URL("./texture/uv_grid_h.jpg", import.meta.url).href);
+    // pass.loadMap(new URL("./texture/uv_grid_w.jpg", import.meta.url).href);
 
     const aa = new SMAAPass();
     this.postRenderer.createScreenRenderingComposer([pass, aa]);
