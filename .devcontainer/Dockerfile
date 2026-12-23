@@ -1,25 +1,19 @@
-FROM node:22-bookworm-slim
+FROM node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
 
 ENV DEBIAN_FRONTEND=noninteractive
+# The Debian packages pair chromium-driver with chromium, so tests need no driver download.
+ENV CHROME_BIN=/usr/bin/chromium \
+    CHROMEDRIVER_BIN=/usr/bin/chromedriver
 
 RUN set -eux; \
     apt-get update; \
     apt-get install -y --no-install-recommends \
         ca-certificates \
         curl \
-        gnupg \
         sudo \
         iptables ipset iproute2 dnsutils aggregate jq \
-    ; \
-    curl -fsSL https://dl.google.com/linux/linux_signing_key.pub \
-        | gpg --dearmor -o /usr/share/keyrings/google-chrome.gpg; \
-    echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/google-chrome.gpg] https://dl.google.com/linux/chrome/deb/ stable main" \
-        > /etc/apt/sources.list.d/google-chrome.list; \
-    apt-get update; \
-    apt-get install -y --no-install-recommends \
-        google-chrome-stable \
-        xauth \
-        xvfb \
+        chromium \
+        chromium-driver \
     ; \
     rm -rf /var/lib/apt/lists/*
 
@@ -29,4 +23,10 @@ RUN chmod +x /usr/local/bin/firewall-base.sh /usr/local/bin/init-firewall.sh && 
     echo "node ALL=(root) NOPASSWD: /usr/local/bin/init-firewall.sh" > /etc/sudoers.d/node-firewall && \
     chmod 0440 /etc/sudoers.d/node-firewall
 
-RUN node --version && npm --version && google-chrome --version
+# Docker copies this ownership into the empty node_modules volume on the first mount.
+ARG WORKSPACE_DIR
+RUN test -n "$WORKSPACE_DIR" && \
+    mkdir -p "$WORKSPACE_DIR/node_modules" && \
+    chown node:node "$WORKSPACE_DIR/node_modules"
+
+RUN node --version && npm --version && chromium --version && chromedriver --version
