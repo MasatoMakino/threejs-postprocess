@@ -4,7 +4,7 @@ import GUI from "lil-gui";
 import { MonotoneShaderPass, PostProcessRenderer } from "../esm/index.js";
 import { CommonGUI } from "./CommonGUI.js";
 import { SMAAPass } from "three/examples/jsm/postprocessing/SMAAPass.js";
-import { RAFTicker, RAFTickerEventType } from "@masatomakino/raf-ticker";
+import { RAFTicker } from "@masatomakino/raf-ticker";
 
 class Study {
   constructor() {
