@@ -1,7 +1,8 @@
 import { defineConfig } from "vitest/config";
 
-// The DevContainer sets both to the Debian packages. CI leaves them unset and
-// uses the runner's Chrome with a driver that WebdriverIO downloads.
+// The DevContainer sets both to the Debian packages. CI sets only the driver of
+// the runner image, because WebdriverIO cannot extract a downloaded driver on
+// Node.js 26.
 const chromeBinary = process.env.CHROME_BIN;
 const chromedriverBinary = process.env.CHROMEDRIVER_BIN;
 
