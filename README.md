@@ -46,10 +46,10 @@ const pass = new ChromaticAberrationShaderPass();
 ### add `Pass` array to `PostProcessRenderer`
 
 ```javascript
-postProcessRender.addComposer([pass]);
+postProcessRender.createScreenRenderingComposer([pass]);
 ```
 
-`addComposer` function create `PostProcessEffectComposer` and add it into effect rendering pass.
+The `createScreenRenderingComposer` method creates a `PostProcessEffectComposer` and adds it to the rendering pipeline.
 
 ### render
 
