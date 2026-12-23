@@ -26,15 +26,15 @@
   "devDependencies": {
     "@masatomakino/demo-showcase": "^0.1.5",
     "@types/three": "^0.183.1",
-    "@vitest/browser": "*",
-    "@vitest/coverage-istanbul": "^3.0.2",
+    "@vitest/browser-webdriverio": "^5.0.0",
+    "@vitest/coverage-istanbul": "5.1.2",
     "lil-gui": "^0.20.0",
     "prettier": "^3.4.2",
     "three": "^0.183.1",
     "typedoc": "^0.28.0",
     "typescript": "^5.7.2",
-    "vitest": "3.2.4",
-    "webdriverio": "^9.33.1"
+    "vitest": "5.1.2",
+    "webdriverio": "^10.2.0"
   },
   "packageManager": "pnpm@12.16.1",
   "scripts": {

@@ -1,3 +1,4 @@
+import { webdriverio } from "@vitest/browser-webdriverio";
 import { defineConfig } from "vitest/config";
 
 // The DevContainer sets both to the Debian packages. CI sets only the driver of
@@ -10,34 +11,30 @@ export default defineConfig({
   test: {
     browser: {
       enabled: true,
-      provider: "webdriverio",
-      headless: true,
-      instances: [
-        {
-          browser: "chrome",
-          capabilities: {
-            "goog:chromeOptions": {
-              args: [
-                // The DevContainer keeps the default seccomp profile, which blocks
-                // the user namespaces that the Chromium sandbox needs.
-                ...(chromeBinary ? ["--no-sandbox"] : []),
-                "--use-gl=angle",
-                "--use-angle=swiftshader",
-                "--disable-background-networking",
-              ],
-              ...(chromeBinary && { binary: chromeBinary }),
-            },
-            ...(chromedriverBinary && {
-              "wdio:chromedriverOptions": { binary: chromedriverBinary },
-            }),
+      provider: webdriverio({
+        capabilities: {
+          // WebdriverIO 10 removed switchFrame for BiDi sessions, and the
+          // provider still calls it. Remove this when the provider switches
+          // frames in BiDi sessions.
+          "wdio:enforceWebDriverClassic": true,
+          "goog:chromeOptions": {
+            args: [
+              // The DevContainer keeps the default seccomp profile, which blocks
+              // the user namespaces that the Chromium sandbox needs.
+              ...(chromeBinary ? ["--no-sandbox"] : []),
+              "--use-gl=angle",
+              "--use-angle=swiftshader",
+              "--disable-background-networking",
+            ],
+            ...(chromeBinary && { binary: chromeBinary }),
           },
+          ...(chromedriverBinary && {
+            "wdio:chromedriverOptions": { binary: chromedriverBinary },
+          }),
         },
-      ],
-    },
-    poolOptions: {
-      threads: {
-        singleThread: true,
-      },
+      }),
+      headless: true,
+      instances: [{ browser: "chrome" }],
     },
     coverage: {
       provider: "istanbul",
