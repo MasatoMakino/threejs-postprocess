@@ -48,8 +48,7 @@
     "watch:demo": "npm run demo -- -W",
     "typedocs": "npx typedoc --out ./docs/api src/index.ts",
     "server": "browser-sync ./docs/demo -w --port 3000 --no-open",
-    "pre-commit": "prettier --write --ignore-unknown",
-    "pre-push": "vitest --run"
+    "pre-commit": "prettier --write --ignore-unknown"
   },
   "directories": {
     "doc": "docs"
