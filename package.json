@@ -33,7 +33,7 @@
     "three": "^0.183.1",
     "typedoc": "^0.28.0",
     "typescript": "^5.7.2",
-    "vitest": "3.2.4",
+    "vitest": "4.1.11",
     "webdriverio": "^9.33.1"
   },
   "packageManager": "pnpm@12.16.1",
