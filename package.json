@@ -34,7 +34,7 @@
     "three": "^0.183.1",
     "typedoc": "^0.28.0",
     "typescript": "^5.7.2",
-    "webdriverio": "^9.4.5"
+    "webdriverio": "^10.2.0"
   },
   "scripts": {
     "test": "vitest --run",
