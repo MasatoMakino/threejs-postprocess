@@ -31,8 +31,8 @@
     "lil-gui": "^0.20.0",
     "prettier": "^3.4.2",
     "three": "^0.187.0",
-    "typedoc": "^0.28.0",
-    "typescript": "^5.7.2",
+    "typedoc": "^0.28.20",
+    "typescript": "^6.0.3",
     "vitest": "5.1.2",
     "webdriverio": "^10.2.0"
   },

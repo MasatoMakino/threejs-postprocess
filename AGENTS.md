@@ -79,7 +79,7 @@ This library provides a collection of post-processing effect modules for Three.j
 
 - **three.js**: Core 3D rendering (peer dependency)
 - **@masatomakino/raf-ticker**: Animation frame management (peer dependency)
-- **TypeScript**: ES2021 target, ES2022 modules, strict mode enabled
+- **TypeScript**: ES2021 target, ES2022 modules, strict mode disabled
 - **Vitest**: Testing with browser environment via WebDriverIO + headless Chrome (CI) or Chromium (DevContainer)
 
 ### Build Output
