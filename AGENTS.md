@@ -4,7 +4,7 @@ This file provides guidance to AI coding agents when working with code in this r
 
 ## Development Commands
 
-**IMPORTANT**: All npm/npx commands MUST be executed via DevContainer. Do NOT run npm or npx directly on the host. The DevContainer (`.devcontainer/devcontainer.json`) provides Node 22, Chrome, and xvfb required for testing.
+**IMPORTANT**: All npm/npx commands MUST be executed via DevContainer. Do NOT run npm or npx directly on the host. The DevContainer (`.devcontainer/devcontainer.json`) provides Node 22 and the Chromium that the tests need.
 
 ```bash
 # Start DevContainer (if not running)
@@ -49,8 +49,8 @@ The `npm run demo` command automatically scans `demoSrc/` directory for JavaScri
 
 ### Code Quality
 
-- DevContainer-based Git hooks for pre-commit (Prettier format) and pre-push (Vitest tests)
-- Files are automatically formatted on commit via pre-commit hook
+- The local `pre-commit` Git hook runs the `pre-commit` script in the DevContainer, which formats the staged files with Prettier
+- CI runs the type check and the tests on each pull request
 
 ## Project Architecture
 
@@ -79,7 +79,7 @@ This library provides a collection of post-processing effect modules for Three.j
 - **three.js**: Core 3D rendering (peer dependency ^0.160.0)
 - **@masatomakino/raf-ticker**: Animation frame management (peer dependency)
 - **TypeScript**: ES2021 target, ES2022 modules, strict mode enabled
-- **Vitest**: Testing with browser environment via WebDriverIO + Chrome headless
+- **Vitest**: Testing with browser environment via WebDriverIO + headless Chrome (CI) or Chromium (DevContainer)
 
 ### Build Output
 
@@ -91,7 +91,7 @@ This library provides a collection of post-processing effect modules for Three.j
 ### Testing
 
 - Uses Vitest with browser testing via WebDriverIO
-- Tests run in Chrome headless mode with SwiftShader
+- Tests run in headless mode with SwiftShader
 - Coverage reports generated with Istanbul provider
 - Test files located in `__test__/postprocess/` directory
 
