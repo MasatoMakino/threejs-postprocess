@@ -4,7 +4,7 @@
     "lib": ["ES2021", "DOM"],
     "target": "ES2021",
     "module": "ES2022",
-    "strict": false,
+    "strict": true,
     "declaration": true /* Generates corresponding '.d.ts' file. */,
     "declarationMap": true /* Generates a sourcemap for each corresponding '.d.ts' file. */,
     "rootDir": "./src",

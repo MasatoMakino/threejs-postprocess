@@ -7,10 +7,10 @@ import { Vector2 } from "three";
  * DisplacementMapによって画面を歪ませるShaderPass
  */
 export class DisplacementMapShaderPass extends PostProcessShaderPass {
-  protected mapSizeW: number;
-  protected mapSizeH: number;
-  protected rendererSizeW: number;
-  protected rendererSizeH: number;
+  protected mapSizeW?: number;
+  protected mapSizeH?: number;
+  protected rendererSizeW?: number;
+  protected rendererSizeH?: number;
 
   get map(): Texture {
     return this.uniforms.map.value;
@@ -58,7 +58,12 @@ export class DisplacementMapShaderPass extends PostProcessShaderPass {
   }
 
   updateAspect(): void {
-    if (this.mapSizeW == null || this.rendererSizeW == null) {
+    if (
+      this.mapSizeW == null ||
+      this.mapSizeH == null ||
+      this.rendererSizeW == null ||
+      this.rendererSizeH == null
+    ) {
       return;
     }
     const rendererAspect = this.rendererSizeW / this.rendererSizeH;

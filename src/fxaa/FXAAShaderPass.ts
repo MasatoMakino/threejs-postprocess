@@ -6,7 +6,7 @@ import { PostProcessShaderPass } from "../postprocess/index.js";
  * FXAAShaderを組み込み済みのShaderPass
  */
 export class FXAAShaderPass extends PostProcessShaderPass {
-  material: ShaderMaterial;
+  declare material: ShaderMaterial;
 
   /**
    * コンストラクタ

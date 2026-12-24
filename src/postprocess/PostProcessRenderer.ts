@@ -143,9 +143,11 @@ export class RenderPassOption {
   camera?: Camera;
   renderPass?: RenderPass;
 
-  public static init(option: RenderPassOption) {
+  public static init(
+    option: RenderPassOption,
+  ): asserts option is RenderPassOption & { renderPass: RenderPass } {
     if (option.renderPass == null) {
-      option.renderPass = new RenderPass(option.scene, option.camera);
+      option.renderPass = new RenderPass(option.scene!, option.camera!);
     }
   }
 }

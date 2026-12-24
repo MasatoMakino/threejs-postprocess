@@ -1,4 +1,4 @@
-import { Scene, Layers, Object3D, Mesh } from "three";
+import { Scene, Layers, Material, Object3D, Mesh } from "three";
 import { BloomEffectComposer } from "./BloomEffectComposer.js";
 import { MaterialStorage } from "./MaterialStorage.js";
 
@@ -39,7 +39,7 @@ export class MaterialSwitcher {
     const mesh: Mesh = obj as Mesh;
 
     storage.updateMaterial(mesh.material);
-    mesh.material = storage.dark;
+    mesh.material = storage.dark as Material | Material[];
   };
 
   /**

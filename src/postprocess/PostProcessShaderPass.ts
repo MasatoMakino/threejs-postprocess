@@ -10,7 +10,7 @@ import { IPostProcessShader } from "./PostProcessShader.js";
  * コンストラクターでPostProcessShaderを受け取り、そのシェーダーのuniformを操作する。
  */
 export class PostProcessShaderPass extends ShaderPass {
-  uniforms: { [uniform: string]: IUniform };
+  declare uniforms: { [uniform: string]: IUniform };
 
   constructor(shader: IPostProcessShader, textureID?: string) {
     super(shader, textureID);
