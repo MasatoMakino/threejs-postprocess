@@ -10,7 +10,7 @@ import { IUniform } from "three";
  * 型としては、ShaderPassのコンストラクター第一引数に渡すオブジェクトに相当する。
  */
 export class PostProcessShader implements IPostProcessShader {
-  uniforms: { [uniform: string]: IUniform };
+  uniforms!: { [uniform: string]: IUniform };
   //language=GLSL
   vertexShader: string = /* GLSL */ `
     varying vec2 vUv;
@@ -19,7 +19,7 @@ export class PostProcessShader implements IPostProcessShader {
       gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
     }
   `;
-  fragmentShader: string;
+  fragmentShader!: string;
 
   constructor() {
     this.initUniform();

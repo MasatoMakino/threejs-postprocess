@@ -1,4 +1,9 @@
-import { Material } from "three";
+import { Material, MeshPhongMaterial } from "three";
+
+type DarkenableMaterial = Material &
+  Partial<
+    Pick<MeshPhongMaterial, "color" | "shininess" | "specular" | "emissive">
+  >;
 
 /**
  * Bloom設定に応じて、オリジナルのマテリアルを格納するためのオブジェクト。
@@ -12,7 +17,7 @@ export class MaterialStorage {
     this.original = original;
 
     this.copyMaterialArray();
-    this.darkenMaterialArray(this.dark);
+    this.darkenMaterialArray(this.dark as Material | Material[]);
   }
 
   private copyMaterialArray(): void {
@@ -27,8 +32,8 @@ export class MaterialStorage {
    * darkenマテリアルのコピーに、クローンを使用するかcopyを使用するかを判定する。
    */
   private isClone(): boolean {
-    const darkenHead: Material = this.getHeadMaterial(this.dark);
-    const originalHead: Material = this.getHeadMaterial(this.original);
+    const darkenHead = this.getHeadMaterial(this.dark);
+    const originalHead = this.getHeadMaterial(this.original) as Material;
 
     if (darkenHead == null || darkenHead.type !== originalHead.type) {
       return true;
@@ -36,17 +41,19 @@ export class MaterialStorage {
     return false;
   }
 
-  private getHeadMaterial(mat: Material | Material[]): Material {
+  private getHeadMaterial(
+    mat: Material | Material[] | undefined,
+  ): Material | undefined {
     const isArray = Array.isArray(mat);
     if (isArray) return mat[0];
-    return mat as Material;
+    return mat as Material | undefined;
   }
 
   private copyToDark(): void {
     const isArrayOriginal = Array.isArray(this.original);
     if (isArrayOriginal) {
       (this.dark as Material[]).forEach((drk, index) => {
-        drk.copy(this.original[index]);
+        drk.copy((this.original as Material[])[index]);
       });
     } else {
       (this.dark as Material).copy(this.original as Material);
@@ -56,7 +63,7 @@ export class MaterialStorage {
   private cloneToDark(): void {
     const isArrayOriginal = Array.isArray(this.original);
     if (isArrayOriginal) {
-      this.dark = (this.original as Material[]).map(val => {
+      this.dark = (this.original as Material[]).map((val) => {
         return val.clone();
       });
     } else {
@@ -70,7 +77,7 @@ export class MaterialStorage {
       return;
     }
 
-    material.forEach(mat => {
+    material.forEach((mat) => {
       MaterialStorage.darkenMaterial(mat);
     });
   }
@@ -79,7 +86,7 @@ export class MaterialStorage {
    * マテリアルを反射光のない黒に書き換える。
    * @param material
    */
-  private static darkenMaterial(material: Material): void {
+  private static darkenMaterial(material: DarkenableMaterial): void {
     if (material["color"] != null) {
       material["color"].setHex(0);
     }
