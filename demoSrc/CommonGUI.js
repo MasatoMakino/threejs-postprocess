@@ -1,13 +1,17 @@
+import { Vector2 } from "three/webgpu";
+
 export class CommonGUI {
-  static initGUIResolution(gui, postRenderer) {
-    const size = postRenderer.getSize();
+  static initGUIResolution(gui, renderer, camera) {
+    const size = renderer.getSize(new Vector2());
     const prop = {
       width: size.width,
       height: size.height,
     };
 
     const onChange = () => {
-      postRenderer.setSize(prop.width, prop.height);
+      camera.aspect = prop.width / prop.height;
+      camera.updateProjectionMatrix();
+      renderer.setSize(prop.width, prop.height);
     };
     const folder = gui.addFolder("Resolution");
     folder.add(prop, "width", 2, 1920).step(1).onChange(onChange);
@@ -15,13 +19,14 @@ export class CommonGUI {
     folder.open();
   }
 
-  static initColorGUI(folder, target, propName = "color") {
-    const prop = {};
-    const targetColor = target[propName];
-    prop[propName] = targetColor.getHex();
-    folder.addColor(prop, propName).onChange((val) => {
-      targetColor.setHex(val);
+  static initUniformGUI(folder, node, name, min, max) {
+    return folder.add(node[name], "value", min, max).name(name);
+  }
+
+  static initColorGUI(folder, node) {
+    const prop = { color: node.color.value.getHex() };
+    folder.addColor(prop, "color").onChange((val) => {
+      node.color.value.setHex(val);
     });
-    return prop;
   }
 }

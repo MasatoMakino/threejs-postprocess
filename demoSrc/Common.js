@@ -4,8 +4,8 @@ import {
   Color,
   PerspectiveCamera,
   Scene,
-  WebGLRenderer,
-} from "three";
+  WebGPURenderer,
+} from "three/webgpu";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 
 export class Common {
@@ -47,7 +47,10 @@ export class Common {
       },
       option,
     );
-    const renderer = new WebGLRenderer({
+    // The "webgl" query parameter selects the WebGL 2 backend.
+    const forceWebGL = new URLSearchParams(location.search).has("webgl");
+    const renderer = new WebGPURenderer({
+      forceWebGL,
       canvas: document.getElementById(option.id),
       antialias: option.antialias,
     });

@@ -1,13 +1,18 @@
-import { Color, Fog, Mesh, MeshLambertMaterial, SphereGeometry } from "three";
+import {
+  RenderPipeline,
+  TextureLoader,
+  Color,
+  Fog,
+  Mesh,
+  MeshLambertMaterial,
+  SphereGeometry,
+} from "three/webgpu";
+import { pass } from "three/tsl";
+import { smaa } from "three/addons/tsl/display/SMAANode.js";
 import { Common } from "./Common.js";
 import GUI from "lil-gui";
-import {
-  DisplacementMapShaderPass,
-  PostProcessRenderer,
-} from "../esm/index.js";
+import { displacementMap } from "../esm/index.js";
 import { CommonGUI } from "./CommonGUI.js";
-import { SMAAPass } from "three/examples/jsm/postprocessing/SMAAPass.js";
-import { RAFTicker } from "@masatomakino/raf-ticker";
 
 class Study {
   constructor() {
@@ -23,18 +28,14 @@ class Study {
     Common.initHelper(scene);
     this.initObject(scene);
 
-    this.postRenderer = new PostProcessRenderer(scene, camera, renderer);
-    const pass = new DisplacementMapShaderPass();
-    pass.loadMap(new URL("./texture/caust_001.png", import.meta.url).href);
-    // pass.loadMap(new URL("./texture/uv_grid_h.jpg", import.meta.url).href);
-    // pass.loadMap(new URL("./texture/uv_grid_w.jpg", import.meta.url).href);
+    const map = new TextureLoader().load(
+      new URL("./texture/caust_001.png", import.meta.url).href,
+    );
+    const effect = displacementMap(pass(scene, camera), map);
+    const pipeline = new RenderPipeline(renderer, smaa(effect));
+    renderer.setAnimationLoop(() => pipeline.render());
 
-    const aa = new SMAAPass();
-    this.postRenderer.createScreenRenderingComposer([pass, aa]);
-
-    RAFTicker.on("tick", this.postRenderer.render);
-
-    this.initGUI(pass);
+    this.initGUI(effect, renderer, camera);
   }
 
   initObject(scene) {
@@ -56,25 +57,12 @@ class Study {
     scene.add(satellite02);
   }
 
-  initGUI(pass) {
+  initGUI(effect, renderer, camera) {
     const gui = new GUI();
-    this.initGUIEffect(gui, pass);
-    CommonGUI.initGUIResolution(gui, this.postRenderer);
-  }
-
-  initGUIEffect(gui, pass) {
-    const prop = {
-      // color: pass.color.getHex()
-    };
     const folder = gui.addFolder("Displacement map");
-    folder.add(pass, "strengthX", -1.0, 1.0).step(0.01);
-    folder.add(pass, "strengthY", -1.0, 1.0).step(0.01);
-    // folder.add(pass, "radiusInner", 0.0, 3.0);
-    // folder.add(pass, "radiusOuter", 0.0, 3.0);
-    // folder.addColor(prop, "color").onChange(val => {
-    //   pass.color.setHex(val);
-    // });
-    folder.open();
+    CommonGUI.initUniformGUI(folder, effect, "strengthX", -1, 1).step(0.01);
+    CommonGUI.initUniformGUI(folder, effect, "strengthY", -1, 1).step(0.01);
+    CommonGUI.initGUIResolution(gui, renderer, camera);
   }
 }
 
