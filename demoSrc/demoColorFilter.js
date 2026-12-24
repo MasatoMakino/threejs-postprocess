@@ -1,10 +1,16 @@
-import { Color, Mesh, MeshLambertMaterial, SphereGeometry } from "three";
+import {
+  RenderPipeline,
+  Color,
+  Mesh,
+  MeshLambertMaterial,
+  SphereGeometry,
+} from "three/webgpu";
+import { pass } from "three/tsl";
+import { smaa } from "three/addons/tsl/display/SMAANode.js";
 import { Common } from "./Common.js";
 import GUI from "lil-gui";
-import { ColorFilterShaderPass, PostProcessRenderer } from "../esm/index.js";
+import { colorFilter } from "../esm/index.js";
 import { CommonGUI } from "./CommonGUI.js";
-import { SMAAPass } from "three/examples/jsm/postprocessing/SMAAPass.js";
-import { RAFTicker } from "@masatomakino/raf-ticker";
 
 class Study {
   constructor() {
@@ -20,13 +26,11 @@ class Study {
     Common.initHelper(scene);
     this.initObject(scene);
 
-    const render = new PostProcessRenderer(scene, camera, renderer);
-    const pass = new ColorFilterShaderPass();
-    const aa = new SMAAPass();
-    render.createScreenRenderingComposer([pass, aa]);
-    RAFTicker.on("tick", render.render);
+    const effect = colorFilter(pass(scene, camera));
+    const pipeline = new RenderPipeline(renderer, smaa(effect));
+    renderer.setAnimationLoop(() => pipeline.render());
 
-    this.initGUI(pass, render);
+    this.initGUI(effect, renderer, camera);
   }
 
   initObject(scene) {
@@ -51,20 +55,15 @@ class Study {
     scene.add(satellite02);
   }
 
-  initGUI(pass, render) {
+  initGUI(effect, renderer, camera) {
     const gui = new GUI();
-    this.initGUIEffect(gui, pass);
-    CommonGUI.initGUIResolution(gui, render);
-  }
-
-  initGUIEffect(gui, pass) {
     const folder = gui.addFolder("ColorFilter");
-    folder.add(pass, "h", -1.0, 1.0).step(0.01);
-    folder.add(pass, "multiS", 0.0, 1.0).step(0.01);
-    folder.add(pass, "multiB", 0.0, 1.0).step(0.01);
-    folder.add(pass, "addS", -1.0, 1.0).step(0.01);
-    folder.add(pass, "addB", -1.0, 1.0).step(0.01);
-    folder.open();
+    CommonGUI.initUniformGUI(folder, effect, "h", -1, 1).step(0.01);
+    CommonGUI.initUniformGUI(folder, effect, "multiS", 0, 1).step(0.01);
+    CommonGUI.initUniformGUI(folder, effect, "multiB", 0, 1).step(0.01);
+    CommonGUI.initUniformGUI(folder, effect, "addS", -1, 1).step(0.01);
+    CommonGUI.initUniformGUI(folder, effect, "addB", -1, 1).step(0.01);
+    CommonGUI.initGUIResolution(gui, renderer, camera);
   }
 }
 

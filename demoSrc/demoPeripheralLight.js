@@ -1,11 +1,16 @@
-import { Color, Fog, Mesh, MeshLambertMaterial, SphereGeometry } from "three";
+import {
+  RenderPipeline,
+  Color,
+  Fog,
+  Mesh,
+  MeshLambertMaterial,
+  SphereGeometry,
+} from "three/webgpu";
+import { pass } from "three/tsl";
 import { Common } from "./Common.js";
 import GUI from "lil-gui";
-import {
-  PeripheralLightShaderPass,
-  PostProcessRenderer,
-} from "../esm/index.js";
-import { RAFTicker } from "@masatomakino/raf-ticker";
+import { CommonGUI } from "./CommonGUI.js";
+import { peripheralLight } from "../esm/index.js";
 
 class Study {
   constructor() {
@@ -21,12 +26,11 @@ class Study {
     Common.initHelper(scene);
     this.initObject(scene);
 
-    const render = new PostProcessRenderer(scene, camera, renderer);
-    const pass = new PeripheralLightShaderPass();
-    render.createScreenRenderingComposer([pass]);
-    RAFTicker.on("tick", render.render);
+    const effect = peripheralLight(pass(scene, camera));
+    const pipeline = new RenderPipeline(renderer, effect);
+    renderer.setAnimationLoop(() => pipeline.render());
 
-    this.initGUI(pass);
+    this.initGUI(effect, renderer, camera);
   }
 
   initObject(scene) {
@@ -47,23 +51,14 @@ class Study {
     scene.add(satellite02);
   }
 
-  initGUI(pass) {
+  initGUI(effect, renderer, camera) {
     const gui = new GUI();
-    this.initGUIEffect(gui, pass);
-  }
-
-  initGUIEffect(gui, pass) {
-    const prop = {
-      color: pass.color.getHex(),
-    };
-    const folder = gui.addFolder("PeripheralLightPass");
-    folder.add(pass, "rate", 0.0, 10.0);
-    folder.add(pass, "radiusInner", 0.0, 3.0);
-    folder.add(pass, "radiusOuter", 0.0, 3.0);
-    folder.addColor(prop, "color").onChange((val) => {
-      pass.color.setHex(val);
-    });
-    folder.open();
+    const folder = gui.addFolder("Peripheral light");
+    CommonGUI.initUniformGUI(folder, effect, "rate", 0, 10);
+    CommonGUI.initUniformGUI(folder, effect, "radiusInner", 0, 3);
+    CommonGUI.initUniformGUI(folder, effect, "radiusOuter", 0, 3);
+    CommonGUI.initColorGUI(folder, effect);
+    CommonGUI.initGUIResolution(gui, renderer, camera);
   }
 }
 

@@ -1,18 +1,17 @@
 import {
+  RenderPipeline,
   Color,
   Mesh,
   MeshLambertMaterial,
   PointLight,
   PointLightHelper,
   SphereGeometry,
-} from "three";
+} from "three/webgpu";
+import { pass } from "three/tsl";
 import { Common } from "./Common.js";
 import GUI from "lil-gui";
-import {
-  ChromaticAberrationShaderPass,
-  PostProcessRenderer,
-} from "../esm/index.js";
-import { RAFTicker } from "@masatomakino/raf-ticker";
+import { CommonGUI } from "./CommonGUI.js";
+import { horizontalChromaticAberration } from "../esm/index.js";
 
 export class Study {
   constructor() {
@@ -27,13 +26,11 @@ export class Study {
     Common.initHelper(scene);
     this.initObject(scene);
 
-    const postProcessRender = new PostProcessRenderer(scene, camera, renderer);
-    const pass = new ChromaticAberrationShaderPass();
-    postProcessRender.createScreenRenderingComposer([pass]);
+    const effect = horizontalChromaticAberration(pass(scene, camera));
+    const pipeline = new RenderPipeline(renderer, effect);
+    renderer.setAnimationLoop(() => pipeline.render());
 
-    RAFTicker.on("tick", postProcessRender.render);
-
-    this.initGUI(pass);
+    this.initGUI(effect, renderer, camera);
   }
 
   initObject(scene) {
@@ -61,17 +58,13 @@ export class Study {
     scene.add(satellite02);
   }
 
-  initGUI(pass) {
+  initGUI(effect, renderer, camera) {
     const gui = new GUI();
-    this.initGUIPass(gui, pass);
-  }
-
-  initGUIPass(gui, pass) {
     const folder = gui.addFolder("Chromatic Aberration");
-    folder.add(pass, "rate", 0.0, 3.0);
-    folder.add(pass, "radiusInner", 0.0, 3.0);
-    folder.add(pass, "radiusOuter", 0.0, 3.0);
-    folder.open();
+    CommonGUI.initUniformGUI(folder, effect, "rate", 0, 3);
+    CommonGUI.initUniformGUI(folder, effect, "radiusInner", 0, 3);
+    CommonGUI.initUniformGUI(folder, effect, "radiusOuter", 0, 3);
+    CommonGUI.initGUIResolution(gui, renderer, camera);
   }
 }
 

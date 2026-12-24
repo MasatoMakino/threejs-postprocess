@@ -6,20 +6,16 @@ import {
   PointLight,
   PointLightHelper,
   SphereGeometry,
-  Vector2,
-} from "three";
+  RenderPipeline,
+} from "three/webgpu";
+import { pass, renderOutput } from "three/tsl";
+import { fxaa } from "three/addons/tsl/display/FXAANode.js";
+import { smaa } from "three/addons/tsl/display/SMAANode.js";
 import { Common } from "./Common.js";
-import {
-  BloomEffectComposer,
-  FXAAShaderPass,
-  PostProcessRenderer,
-} from "../esm/index.js";
 import GUI from "lil-gui";
-import { SMAAPass } from "three/examples/jsm/postprocessing/SMAAPass.js";
 import { CommonGUI } from "./CommonGUI.js";
-import { RAFTicker } from "@masatomakino/raf-ticker";
 
-export class StudyBloom {
+export class Study {
   constructor() {
     const W = 640;
     const H = 480;
@@ -33,20 +29,11 @@ export class StudyBloom {
     Common.initHelper(scene);
     this.initObject(scene);
 
-    this.postRenderer = new PostProcessRenderer(scene, camera, renderer);
+    this.scenePass = pass(scene, camera);
+    this.pipeline = new RenderPipeline(renderer);
+    renderer.setAnimationLoop(() => this.pipeline.render());
 
-    const size = renderer.getSize(new Vector2());
-    //TODO : PR d.ts. SMAAPass(w,h) is optional.
-    this.smaaPass = new SMAAPass(size.width, size.height);
-    this.fxaaPass = new FXAAShaderPass();
-
-    this.postRenderer.createScreenRenderingComposer([
-      this.fxaaPass,
-      this.smaaPass,
-    ]);
-    RAFTicker.on("tick", this.postRenderer.render);
-
-    this.initGUI();
+    this.initGUI(renderer, camera);
   }
 
   initObject(scene) {
@@ -64,14 +51,13 @@ export class StudyBloom {
     });
 
     this.center = new Mesh(geo, mat);
-    this.center.layers.enable(BloomEffectComposer.BLOOM);
     scene.add(this.center);
   }
 
-  initGUI() {
+  initGUI(renderer, camera) {
     const gui = new GUI();
     this.initPassGUI(gui);
-    CommonGUI.initGUIResolution(gui, this.postRenderer);
+    CommonGUI.initGUIResolution(gui, renderer, camera);
   }
 
   initPassGUI(gui) {
@@ -87,8 +73,17 @@ export class StudyBloom {
     };
 
     const onChanged = (val) => {
-      this.smaaPass.enabled = val == AntiAliasingType.SMAA;
-      this.fxaaPass.enabled = val == AntiAliasingType.FXAA;
+      const isFXAA = val === AntiAliasingType.FXAA;
+      if (isFXAA) {
+        this.pipeline.outputNode = fxaa(renderOutput(this.scenePass));
+      } else if (val === AntiAliasingType.SMAA) {
+        this.pipeline.outputNode = smaa(this.scenePass);
+      } else {
+        this.pipeline.outputNode = this.scenePass;
+      }
+      // FXAA requires an sRGB input, so renderOutput() converts the color before it.
+      this.pipeline.outputColorTransform = !isFXAA;
+      this.pipeline.needsUpdate = true;
     };
 
     folder
@@ -106,5 +101,5 @@ export class StudyBloom {
 }
 
 window.onload = () => {
-  const study = new StudyBloom();
+  const study = new Study();
 };

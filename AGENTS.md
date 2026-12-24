@@ -43,4 +43,4 @@ The `pnpm run demo` command runs `demo-showcase`, which scans the `demoSrc/` dir
 
 - **Local Imports**: Include `.js` extension for ESM compatibility (`import { func } from './file.js'`)
 - **Type Safety**: Avoid `as any` casts - redesign types instead
-- **Shader Files**: GLSL shaders stored as `.frag.glsl.ts` TypeScript files
+- **Shaders**: Write each effect in TSL, as a node class and a function that creates the node (`src/MonotoneNode.ts`)
