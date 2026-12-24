@@ -57,10 +57,6 @@ The `createScreenRenderingComposer` method creates a `PostProcessEffectComposer`
 RAFTicker.on("tick", postProcessRender.render);
 ```
 
-## API documents
-
-[API documents](https://masatomakino.github.io/threejs-postprocess/api/)
-
 ## License
 
 [MIT licensed](LICENSE).
