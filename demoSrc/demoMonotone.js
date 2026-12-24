@@ -1,10 +1,16 @@
-import { Color, Mesh, MeshLambertMaterial, SphereGeometry } from "three";
+import {
+  RenderPipeline,
+  Color,
+  Mesh,
+  MeshLambertMaterial,
+  SphereGeometry,
+} from "three/webgpu";
+import { pass } from "three/tsl";
+import { smaa } from "three/addons/tsl/display/SMAANode.js";
 import { Common } from "./Common.js";
 import GUI from "lil-gui";
-import { MonotoneShaderPass, PostProcessRenderer } from "../esm/index.js";
+import { monotone } from "../esm/index.js";
 import { CommonGUI } from "./CommonGUI.js";
-import { SMAAPass } from "three/examples/jsm/postprocessing/SMAAPass.js";
-import { RAFTicker } from "@masatomakino/raf-ticker";
 
 class Study {
   constructor() {
@@ -20,13 +26,11 @@ class Study {
     Common.initHelper(scene);
     this.initObject(scene);
 
-    this.postRenderer = new PostProcessRenderer(scene, camera, renderer);
-    const pass = new MonotoneShaderPass();
-    const aa = new SMAAPass();
-    this.postRenderer.createScreenRenderingComposer([pass, aa]);
-    RAFTicker.on("tick", this.postRenderer.render);
+    const effect = monotone(pass(scene, camera));
+    const pipeline = new RenderPipeline(renderer, smaa(effect));
+    renderer.setAnimationLoop(() => pipeline.render());
 
-    this.initGUI(pass);
+    this.initGUI(effect, renderer, camera);
   }
 
   initObject(scene) {
@@ -51,17 +55,12 @@ class Study {
     scene.add(satellite02);
   }
 
-  initGUI(pass) {
+  initGUI(effect, renderer, camera) {
     const gui = new GUI();
-    this.initGUIEffect(gui, pass);
-    CommonGUI.initGUIResolution(gui, this.postRenderer);
-  }
-
-  initGUIEffect(gui, pass) {
-    const folder = gui.addFolder("MonotoneFilter");
-    folder.add(pass, "strength", 0.0, 1.0).step(0.01);
-    CommonGUI.initColorGUI(folder, pass);
-    folder.open();
+    const folder = gui.addFolder("Monotone");
+    CommonGUI.initUniformGUI(folder, effect, "strength", 0, 1).step(0.01);
+    CommonGUI.initColorGUI(folder, effect);
+    CommonGUI.initGUIResolution(gui, renderer, camera);
   }
 }
 
